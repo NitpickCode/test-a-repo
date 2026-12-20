@@ -1,0 +1,32 @@
+name: Nitpick
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, edited, review_requested]
+
+permissions:
+  contents: read
+  pull-requests: write
+  checks: read
+
+concurrency:
+  group: nitpick-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: Nitpick / review
+    runs-on: ubuntu-latest
+    if: >
+      github.event.action != 'review_requested' ||
+      (github.event.requested_reviewer.login == 'nitpick-ai' &&
+       github.actor != 'nitpick-ai')
+    steps:
+      - uses: NitpickCode/Nitpick@hosted-server-phase1
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          review-token: ${{ secrets.NITPICK_REVIEW_TOKEN }}
+          human-reviewers: fiyinekisola
+          ai-api-key: ${{ secrets.AI_API_KEY }}
+          ai-base-url: https://generativelanguage.googleapis.com/v1beta/openai
+          model: gemini-3.5-flash-lite
